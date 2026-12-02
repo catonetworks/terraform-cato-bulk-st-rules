@@ -3,7 +3,7 @@
 # Bulk-manages the Cato Split Tunnel (splitTunnel) policy from one JSON
 # export produced by `catocli export st_rules`:
 #   sections[] / rules[] / rules_in_sections[] - flat policy, no sub-policies.
-# cato_bulk_st_move_rule applies ordering and republishes.
+# cato_bulk_split_tunnel_move_rule applies ordering and republishes.
 # Rule fields: action, coverage, routingPriority, country, platform, destination{application,domain,fqdn,globalIpRange}, dnsExclusion{domain}, source{user,usersGroup}, sourceNetwork.sourceNetworkType.
 
 locals {
@@ -131,7 +131,7 @@ resource "cato_split_tunnel_rule" "rules" {
 }
 
 # Ordering + republish on changes.
-resource "cato_bulk_st_move_rule" "all_st_rules" {
+resource "cato_bulk_split_tunnel_move_rule" "all_st_rules" {
   depends_on = [cato_split_tunnel_section.sections, cato_split_tunnel_rule.rules]
 
   section_data = local.move_section_data

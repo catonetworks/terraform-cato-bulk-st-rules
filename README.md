@@ -7,7 +7,7 @@
 
 Bulk-manages the Cato **Split Tunnel (splitTunnel)** policy from a single
 JSON export: sections and rules (flat policy - no sub-policies exist for this
-type), with ordering and publishing via `cato_bulk_st_move_rule`.
+type), with ordering and publishing via `cato_bulk_split_tunnel_move_rule`.
 
 ## Resources managed
 
@@ -15,11 +15,11 @@ type), with ordering and publishing via `cato_bulk_st_move_rule`.
 |---|---|---|
 | `cato_split_tunnel_section.sections` | `section_name` | created `LAST_IN_POLICY`; ordered by the move resource |
 | `cato_split_tunnel_rule.rules` | rule name | placement: managed section -> `LAST_IN_SECTION`; sectionless -> `LAST_IN_POLICY` |
-| `cato_bulk_st_move_rule.all_st_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
+| `cato_bulk_split_tunnel_move_rule.all_st_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
 | `cato_split_tunnel_policy.policy` | - | optional account-level enable/disable toggle (`policy_enabled` variable) |
 
 **Publishing:** the rule/section resources save to the draft policy only -
-`cato_bulk_st_move_rule` is this stack's single publisher. Split Tunnel ships
+`cato_bulk_split_tunnel_move_rule` is this stack's single publisher. Split Tunnel ships
 **disabled** on new tenants - set `policy_enabled = true` (or enable it in
 the CMA) for published rules to take effect.
 
@@ -75,7 +75,7 @@ The JSON file should contain a nested structure with the following key component
 
 ### How Rule Ordering Works
 
-`cato_bulk_st_move_rule.all_st_rules` is the single resource that orders both
+`cato_bulk_split_tunnel_move_rule.all_st_rules` is the single resource that orders both
 sections and rules and republishes the policy. It is built from two locals:
 
 1. `move_section_data` - every section's `section_index`, keyed by
@@ -172,7 +172,7 @@ terraform apply
 
 Then delete `migration.tf` - its job is done, and leaving it in place just re-runs the same (no-op) import blocks on every future plan.
 
-`cato_bulk_st_move_rule` is plan-time orchestration - it republishes the
+`cato_bulk_split_tunnel_move_rule` is plan-time orchestration - it republishes the
 whole policy on every apply and has no persisted object of its own to
 import, so it never appears in `migration.tf`. Same for the optional
 `cato_split_tunnel_policy` enable/disable toggle: it's a tenant-wide
@@ -188,7 +188,7 @@ An imperative alternative to Option A, for when native import blocks aren't prac
 ```bash
 catocli import st_rules_to_tf config_data/all_st_rules_and_sections.json \
   --module-name module.st_rules --auto-approve
-terraform plan   # expect: only cato_bulk_st_move_rule to add
+terraform plan   # expect: only cato_bulk_split_tunnel_move_rule to add
 ```
 
 **Parameters:**
@@ -248,7 +248,7 @@ If unintended changes are made directly to rules and sections in the Cato Manage
 - Run applies with `-parallelism=1` when several module instances share an
   account.
 - Only `cato_split_tunnel_rule`/`cato_split_tunnel_section` support import;
-  `cato_bulk_st_move_rule` and the `cato_split_tunnel_policy` toggle are
+  `cato_bulk_split_tunnel_move_rule` and the `cato_split_tunnel_policy` toggle are
   outside the JSON-driven import flow (see above).
 
 ## Using Module Outputs
@@ -316,7 +316,7 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [cato_bulk_st_move_rule.all_st_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_st_move_rule) | resource |
+| [cato_bulk_split_tunnel_move_rule.all_st_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_st_move_rule) | resource |
 | [cato_split_tunnel_policy.policy](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/split_tunnel_policy) | resource |
 | [cato_split_tunnel_rule.rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/split_tunnel_rule) | resource |
 | [cato_split_tunnel_section.sections](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/split_tunnel_section) | resource |
